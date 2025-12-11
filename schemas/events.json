@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Monthly Games Common Events Schema",
+  "description": "공통 GA4 이벤트 스키마 정의",
+  "version": "1.0.0",
+  "events": {
+    "session_start": {
+      "description": "세션 시작",
+      "params": {}
+    },
+    "tutorial_begin": {
+      "description": "튜토리얼 시작",
+      "params": {}
+    },
+    "tutorial_complete": {
+      "description": "튜토리얼 완료",
+      "params": {
+        "duration_seconds": { "type": "integer" }
+      }
+    },
+    "level_up": {
+      "description": "레벨업",
+      "params": {
+        "level": { "type": "integer" },
+        "character_id": { "type": "string" }
+      }
+    },
+    "stage_start": {
+      "description": "스테이지 시작",
+      "params": {
+        "stage_id": { "type": "string" },
+        "stage_type": { "type": "string" }
+      }
+    },
+    "stage_complete": {
+      "description": "스테이지 완료",
+      "params": {
+        "stage_id": { "type": "string" },
+        "result": { "type": "string", "enum": ["win", "lose", "timeout"] },
+        "duration_seconds": { "type": "integer" },
+        "score": { "type": "integer" }
+      }
+    },
+    "earn_virtual_currency": {
+      "description": "재화 획득",
+      "params": {
+        "currency_name": { "type": "string" },
+        "value": { "type": "integer" },
+        "source": { "type": "string" }
+      }
+    },
+    "spend_virtual_currency": {
+      "description": "재화 소비",
+      "params": {
+        "currency_name": { "type": "string" },
+        "value": { "type": "integer" },
+        "item_name": { "type": "string" }
+      }
+    },
+    "purchase": {
+      "description": "인앱 구매",
+      "params": {
+        "transaction_id": { "type": "string" },
+        "value": { "type": "number" },
+        "currency": { "type": "string" },
+        "items": { "type": "array" }
+      }
+    },
+    "ad_impression": {
+      "description": "광고 노출",
+      "params": {
+        "ad_platform": { "type": "string" },
+        "ad_format": { "type": "string" },
+        "ad_unit_name": { "type": "string" }
+      }
+    }
+  }
+}
