@@ -1,78 +1,333 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Monthly Games Common Events Schema",
-  "description": "공통 GA4 이벤트 스키마 정의",
-  "version": "1.0.0",
+  "title": "MG-Games Common Events Schema",
+  "description": "52종 게임 공통 GA4 이벤트 스키마 정의",
+  "version": "2.0.0",
+  "last_updated": "2025-12-19",
   "events": {
     "session_start": {
       "description": "세션 시작",
-      "params": {}
+      "category": "core",
+      "params": {
+        "session_id": { "type": "string", "required": true },
+        "game_version": { "type": "string" },
+        "platform": { "type": "string", "enum": ["android", "ios"] },
+        "device_model": { "type": "string" },
+        "os_version": { "type": "string" },
+        "country": { "type": "string" },
+        "language": { "type": "string" }
+      }
+    },
+    "session_end": {
+      "description": "세션 종료",
+      "category": "core",
+      "params": {
+        "session_id": { "type": "string", "required": true },
+        "session_duration_ms": { "type": "integer", "required": true },
+        "levels_played": { "type": "integer" },
+        "ads_watched": { "type": "integer" },
+        "currency_earned": { "type": "integer" }
+      }
     },
     "tutorial_begin": {
       "description": "튜토리얼 시작",
+      "category": "onboarding",
       "params": {}
+    },
+    "tutorial_step": {
+      "description": "튜토리얼 단계",
+      "category": "onboarding",
+      "params": {
+        "step": { "type": "integer", "required": true },
+        "step_name": { "type": "string" }
+      }
     },
     "tutorial_complete": {
       "description": "튜토리얼 완료",
+      "category": "onboarding",
       "params": {
-        "duration_seconds": { "type": "integer" }
+        "duration_ms": { "type": "integer" },
+        "steps_completed": { "type": "integer" }
       }
     },
-    "level_up": {
-      "description": "레벨업",
+    "tutorial_skip": {
+      "description": "튜토리얼 스킵",
+      "category": "onboarding",
       "params": {
-        "level": { "type": "integer" },
-        "character_id": { "type": "string" }
+        "step": { "type": "integer" },
+        "reason": { "type": "string" }
       }
     },
-    "stage_start": {
-      "description": "스테이지 시작",
+    "level_start": {
+      "description": "레벨/스테이지 시작",
+      "category": "gameplay",
       "params": {
-        "stage_id": { "type": "string" },
-        "stage_type": { "type": "string" }
+        "level": { "type": "integer", "required": true },
+        "level_name": { "type": "string" },
+        "difficulty": { "type": "string" },
+        "energy_used": { "type": "integer" },
+        "boosters_used": { "type": "array" }
       }
     },
-    "stage_complete": {
-      "description": "스테이지 완료",
+    "level_complete": {
+      "description": "레벨/스테이지 완료",
+      "category": "gameplay",
       "params": {
-        "stage_id": { "type": "string" },
+        "level": { "type": "integer", "required": true },
+        "level_name": { "type": "string" },
         "result": { "type": "string", "enum": ["win", "lose", "timeout"] },
-        "duration_seconds": { "type": "integer" },
-        "score": { "type": "integer" }
+        "score": { "type": "integer" },
+        "stars": { "type": "integer", "min": 0, "max": 3 },
+        "duration_ms": { "type": "integer" },
+        "moves_used": { "type": "integer" },
+        "items_collected": { "type": "integer" }
       }
     },
-    "earn_virtual_currency": {
+    "level_fail": {
+      "description": "레벨/스테이지 실패",
+      "category": "gameplay",
+      "params": {
+        "level": { "type": "integer", "required": true },
+        "reason": { "type": "string" },
+        "progress_percent": { "type": "number" },
+        "duration_ms": { "type": "integer" },
+        "retry_count": { "type": "integer" }
+      }
+    },
+    "level_retry": {
+      "description": "레벨 재시도",
+      "category": "gameplay",
+      "params": {
+        "level": { "type": "integer", "required": true },
+        "retry_count": { "type": "integer" },
+        "via_ad": { "type": "boolean" }
+      }
+    },
+    "currency_earned": {
       "description": "재화 획득",
+      "category": "economy",
       "params": {
-        "currency_name": { "type": "string" },
-        "value": { "type": "integer" },
-        "source": { "type": "string" }
+        "currency_type": { "type": "string", "required": true },
+        "amount": { "type": "integer", "required": true },
+        "source": { "type": "string", "required": true },
+        "balance_after": { "type": "integer" }
       }
     },
-    "spend_virtual_currency": {
+    "currency_spent": {
       "description": "재화 소비",
+      "category": "economy",
       "params": {
-        "currency_name": { "type": "string" },
-        "value": { "type": "integer" },
-        "item_name": { "type": "string" }
+        "currency_type": { "type": "string", "required": true },
+        "amount": { "type": "integer", "required": true },
+        "item_type": { "type": "string", "required": true },
+        "item_id": { "type": "string" },
+        "balance_after": { "type": "integer" }
+      }
+    },
+    "item_acquired": {
+      "description": "아이템 획득",
+      "category": "economy",
+      "params": {
+        "item_id": { "type": "string", "required": true },
+        "item_type": { "type": "string", "required": true },
+        "item_rarity": { "type": "string" },
+        "source": { "type": "string", "required": true },
+        "quantity": { "type": "integer" }
+      }
+    },
+    "gacha_pull": {
+      "description": "가챠 뽑기 (Level A games)",
+      "category": "gacha",
+      "params": {
+        "banner_id": { "type": "string", "required": true },
+        "pull_type": { "type": "string", "enum": ["single", "multi"] },
+        "pull_count": { "type": "integer" },
+        "currency_type": { "type": "string" },
+        "currency_spent": { "type": "integer" },
+        "pity_counter": { "type": "integer" },
+        "results": { "type": "array" }
       }
     },
     "purchase": {
       "description": "인앱 구매",
+      "category": "monetization",
       "params": {
+        "product_id": { "type": "string", "required": true },
+        "price_usd": { "type": "number", "required": true },
+        "currency": { "type": "string", "required": true },
+        "price_local": { "type": "number" },
         "transaction_id": { "type": "string" },
-        "value": { "type": "number" },
-        "currency": { "type": "string" },
-        "items": { "type": "array" }
+        "is_first_purchase": { "type": "boolean" },
+        "purchase_source": { "type": "string" }
+      }
+    },
+    "purchase_failed": {
+      "description": "구매 실패",
+      "category": "monetization",
+      "params": {
+        "product_id": { "type": "string", "required": true },
+        "error_code": { "type": "string" },
+        "error_message": { "type": "string" }
+      }
+    },
+    "subscription_start": {
+      "description": "구독 시작",
+      "category": "monetization",
+      "params": {
+        "product_id": { "type": "string", "required": true },
+        "subscription_type": { "type": "string" },
+        "price_usd": { "type": "number" },
+        "trial_period_days": { "type": "integer" }
+      }
+    },
+    "subscription_renew": {
+      "description": "구독 갱신",
+      "category": "monetization",
+      "params": {
+        "product_id": { "type": "string", "required": true },
+        "renewal_count": { "type": "integer" },
+        "price_usd": { "type": "number" }
+      }
+    },
+    "subscription_cancel": {
+      "description": "구독 취소",
+      "category": "monetization",
+      "params": {
+        "product_id": { "type": "string", "required": true },
+        "reason": { "type": "string" },
+        "days_until_expiry": { "type": "integer" }
       }
     },
     "ad_impression": {
       "description": "광고 노출",
+      "category": "ads",
       "params": {
-        "ad_platform": { "type": "string" },
-        "ad_format": { "type": "string" },
-        "ad_unit_name": { "type": "string" }
+        "ad_type": { "type": "string", "required": true, "enum": ["interstitial", "rewarded", "banner"] },
+        "placement": { "type": "string", "required": true },
+        "ad_network": { "type": "string" },
+        "revenue": { "type": "number" }
+      }
+    },
+    "ad_click": {
+      "description": "광고 클릭",
+      "category": "ads",
+      "params": {
+        "ad_type": { "type": "string", "required": true },
+        "placement": { "type": "string", "required": true }
+      }
+    },
+    "ad_reward_claimed": {
+      "description": "광고 보상 획득",
+      "category": "ads",
+      "params": {
+        "placement": { "type": "string", "required": true },
+        "reward_type": { "type": "string", "required": true },
+        "reward_amount": { "type": "integer", "required": true }
+      }
+    },
+    "ad_failed": {
+      "description": "광고 로드 실패",
+      "category": "ads",
+      "params": {
+        "ad_type": { "type": "string", "required": true },
+        "placement": { "type": "string" },
+        "error_code": { "type": "string" }
+      }
+    },
+    "feature_used": {
+      "description": "기능 사용",
+      "category": "engagement",
+      "params": {
+        "feature_name": { "type": "string", "required": true },
+        "feature_category": { "type": "string" },
+        "context": { "type": "string" }
+      }
+    },
+    "social_share": {
+      "description": "소셜 공유",
+      "category": "social",
+      "params": {
+        "content_type": { "type": "string", "required": true },
+        "method": { "type": "string", "required": true },
+        "destination": { "type": "string" }
+      }
+    },
+    "social_invite": {
+      "description": "친구 초대",
+      "category": "social",
+      "params": {
+        "method": { "type": "string", "required": true },
+        "invite_count": { "type": "integer" }
+      }
+    },
+    "notification_received": {
+      "description": "푸시 알림 수신",
+      "category": "engagement",
+      "params": {
+        "notification_id": { "type": "string" },
+        "notification_type": { "type": "string" }
+      }
+    },
+    "notification_opened": {
+      "description": "푸시 알림 클릭",
+      "category": "engagement",
+      "params": {
+        "notification_id": { "type": "string" },
+        "notification_type": { "type": "string" },
+        "time_to_open_ms": { "type": "integer" }
+      }
+    },
+    "daily_login": {
+      "description": "일일 접속",
+      "category": "retention",
+      "params": {
+        "login_streak": { "type": "integer" },
+        "rewards_claimed": { "type": "array" }
+      }
+    },
+    "mission_complete": {
+      "description": "미션 완료",
+      "category": "engagement",
+      "params": {
+        "mission_id": { "type": "string", "required": true },
+        "mission_type": { "type": "string", "enum": ["daily", "weekly", "achievement"] },
+        "rewards": { "type": "array" }
+      }
+    },
+    "error": {
+      "description": "에러 발생",
+      "category": "technical",
+      "params": {
+        "error_type": { "type": "string", "required": true },
+        "error_code": { "type": "string" },
+        "message": { "type": "string" },
+        "stack_trace": { "type": "string" }
       }
     }
-  }
+  },
+  "user_properties": {
+    "user_id": { "type": "string", "description": "유저 고유 ID" },
+    "first_open_time": { "type": "integer", "description": "최초 접속 시간" },
+    "user_level": { "type": "integer", "description": "유저 레벨" },
+    "total_spend_usd": { "type": "number", "description": "총 결제 금액" },
+    "is_payer": { "type": "boolean", "description": "결제 유저 여부" },
+    "subscription_status": { "type": "string", "description": "구독 상태" },
+    "preferred_language": { "type": "string", "description": "선호 언어" },
+    "device_category": { "type": "string", "description": "기기 등급" },
+    "acquisition_source": { "type": "string", "description": "유입 경로" },
+    "ab_test_group": { "type": "string", "description": "A/B 테스트 그룹" }
+  },
+  "event_categories": [
+    { "id": "core", "description": "핵심 이벤트 (세션)" },
+    { "id": "onboarding", "description": "온보딩/튜토리얼" },
+    { "id": "gameplay", "description": "게임플레이" },
+    { "id": "economy", "description": "게임 경제" },
+    { "id": "gacha", "description": "가챠 시스템 (Level A)" },
+    { "id": "monetization", "description": "수익화" },
+    { "id": "ads", "description": "광고" },
+    { "id": "engagement", "description": "참여도" },
+    { "id": "social", "description": "소셜" },
+    { "id": "retention", "description": "리텐션" },
+    { "id": "technical", "description": "기술/에러" }
+  ]
 }
